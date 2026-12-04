@@ -42,9 +42,15 @@ for version in "${versions[@]}"; do
 	)"
 	echo "  - v${fullVersion}.tar.gz: $srcDownloadSha256"
 
-	sed -ri \
-		-e 's/^(ENV\s+ADMINER_VERSION=).*/\1'"$fullVersion"'/' \
-		-e 's/^(ENV\s+ADMINER_DOWNLOAD_SHA256=).*/\1'"$downloadSha256"'/' \
-		-e 's/^(ENV\s+ADMINER_SRC_DOWNLOAD_SHA256=).*/\1'"$srcDownloadSha256"'/' \
-		"$version/Dockerfile"
+	dockerfile="$version/Dockerfile"
+	tempDockerfile="$(mktemp "${dockerfile}.XXXXXX")"
+	trap 'rm -f "$tempDockerfile"' EXIT
+	cp -p "$dockerfile" "$tempDockerfile"
+	sed -E \
+		-e 's/^(ENV[[:space:]]+ADMINER_VERSION=).*/\1'"$fullVersion"'/' \
+		-e 's/^(ENV[[:space:]]+ADMINER_DOWNLOAD_SHA256=).*/\1'"$downloadSha256"'/' \
+		-e 's/^(ENV[[:space:]]+ADMINER_SRC_DOWNLOAD_SHA256=).*/\1'"$srcDownloadSha256"'/' \
+		"$dockerfile" > "$tempDockerfile"
+	mv "$tempDockerfile" "$dockerfile"
+	trap - EXIT
 done
