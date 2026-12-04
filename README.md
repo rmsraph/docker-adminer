@@ -24,7 +24,7 @@ docker build -t adminer:6 ./6
 docker run --rm -p 8080:8080 adminer:6
 ```
 
-The `6/Dockerfile` uses a Chainguard PHP 8.5 development image only in the build stage to install extensions and collect their shared-library dependencies. The final stage uses the non-development Chainguard PHP runtime and runs as UID `65532`; the development tools are not included in the published image.
+The `6/Dockerfile` uses a Chainguard PHP 8.6 development image only in the build stage to install extensions and collect their shared-library dependencies. The final stage uses the non-development Chainguard PHP runtime and runs as UID `65532`; the development tools are not included in the published image.
 
 ## Publish to Docker Hub
 
